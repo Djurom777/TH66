@@ -682,7 +682,7 @@ struct GameMenuScreen: View {
                         )
                         
                         GameOptionCard(
-                            title: "Galaxy Memory",
+                            title: "Galaxy Match",
                             subtitle: "Match space objects!",
                             icon: "🛸",
                             difficulty: "Mind Challenge",
@@ -1377,10 +1377,10 @@ struct GameOverView: View {
     }
 }
 
-// MARK: - Memory Match Game Screen
-struct MemoryMatchScreen: View {
+// MARK: - Galaxy Match Game Screen
+struct GalaxyMatchScreen: View {
     @ObservedObject var gameManager: GameManager
-    @State private var cards: [MemoryCard] = []
+    @State private var cards: [MatchCard] = []
     @State private var flippedCards: [Int] = []
     @State private var matchedPairs: Set<String> = []
     @State private var score = 0
@@ -1442,7 +1442,7 @@ struct MemoryMatchScreen: View {
             Spacer()
             
             VStack {
-                        Text("🛸 Galaxy Memory 🛸")
+                        Text("🛸 Galaxy Match 🛸")
                             .font(.title2)
                             .fontWeight(.bold)
                             .foregroundColor(.deepBrown)
@@ -1546,7 +1546,7 @@ struct MemoryMatchScreen: View {
         VStack(spacing: 20) {
             LazyVGrid(columns: gridColumns, spacing: 10) {
                 ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
-                    MemoryCardView(
+                    MatchCardView(
                         card: card,
                         isFlipped: flippedCards.contains(index) || matchedPairs.contains(card.emoji),
                         onTap: {
@@ -1572,7 +1572,7 @@ struct MemoryMatchScreen: View {
     }
     
     private var gameOverView: some View {
-        MemoryGameOverView(
+        MatchGameOverView(
             score: score,
             moves: moves,
             timeBonus: timeRemaining * 10,
@@ -1619,11 +1619,11 @@ struct MemoryMatchScreen: View {
     }
     
     func setupCards() {
-        var cardArray: [MemoryCard] = []
+        var cardArray: [MatchCard] = []
         
         for emoji in cardEmojis {
-            cardArray.append(MemoryCard(emoji: emoji))
-            cardArray.append(MemoryCard(emoji: emoji))
+            cardArray.append(MatchCard(emoji: emoji))
+            cardArray.append(MatchCard(emoji: emoji))
         }
         
         cards = cardArray.shuffled()
@@ -1682,7 +1682,7 @@ struct MemoryMatchScreen: View {
         score = finalScore
         
         let previousRewardCount = gameManager.unlockedRewards.count
-        gameManager.finishGame(score: finalScore, gameType: "Galaxy Memory")
+        gameManager.finishGame(score: finalScore, gameType: "Galaxy Match")
         
         if gameManager.unlockedRewards.count > previousRewardCount {
             let newReward = gameManager.unlockedRewards.last!
@@ -1705,13 +1705,13 @@ struct MemoryMatchScreen: View {
     }
 }
 
-struct MemoryCard: Identifiable {
+struct MatchCard: Identifiable {
     let id = UUID()
     let emoji: String
 }
 
-struct MemoryCardView: View {
-    let card: MemoryCard
+struct MatchCardView: View {
+    let card: MatchCard
     let isFlipped: Bool
     let onTap: () -> Void
     
@@ -1736,7 +1736,7 @@ struct MemoryCardView: View {
     }
 }
 
-struct MemoryGameOverView: View {
+struct MatchGameOverView: View {
     let score: Int
     let moves: Int
     let timeBonus: Int
@@ -1995,7 +1995,7 @@ struct ScoreBoardScreen: View {
     @ObservedObject var gameManager: GameManager
     @State private var selectedGameType = "All"
     
-    let gameTypes = ["All", "Space Runner", "Galaxy Memory"]
+    let gameTypes = ["All", "Space Runner", "Galaxy Match"]
     
     var filteredScores: [PlayerScore] {
         if selectedGameType == "All" {
@@ -2125,9 +2125,10 @@ struct ScoreRowView: View {
     var gameEmoji: String {
         switch score.gameType {
         case "Space Runner": return "🚀"
-        case "Galaxy Memory": return "🛸"
+        case "Galaxy Match": return "🛸"
         case "Chicken Run": return "🚀" // Legacy support
         case "Memory Match": return "🛸" // Legacy support
+        case "Galaxy Memory": return "🛸" // Legacy support
         default: return "🎮"
         }
     }
@@ -2539,7 +2540,7 @@ struct ContentView: View {
             case .chickenRun:
                 ChickenRunScreen(gameManager: gameManager)
             case .memoryMatch:
-                MemoryMatchScreen(gameManager: gameManager)
+                GalaxyMatchScreen(gameManager: gameManager)
             case .rewards:
                 RewardsScreen(gameManager: gameManager)
             case .settings:
