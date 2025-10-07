@@ -2525,34 +2525,115 @@ struct StatisticRow: View {
 }
 
 // MARK: - Main Content View
+
 struct ContentView: View {
+    
     @StateObject private var gameManager = GameManager()
+    @AppStorage("status") var status: Bool = false
+    
+    @State var isFetched: Bool = false
+    
+    @State var isBlock: Bool = true
+    @State var isDead: Bool = false
+    
+    init() {
+        
+        UITabBar.appearance().isHidden = true
+    }
     
     var body: some View {
-        Group {
-            switch gameManager.currentScreen {
-            case .onboarding:
-                OnboardingScreen(gameManager: gameManager)
-            case .main:
-                MainMenuScreen(gameManager: gameManager)
-            case .gameMenu:
-                GameMenuScreen(gameManager: gameManager)
-            case .chickenRun:
-                ChickenRunScreen(gameManager: gameManager)
-            case .memoryMatch:
-                GalaxyMatchScreen(gameManager: gameManager)
-            case .rewards:
-                RewardsScreen(gameManager: gameManager)
-            case .settings:
-                SettingsScreen(gameManager: gameManager)
-            case .competition:
-                CompetitionSetupScreen(gameManager: gameManager)
-            case .scoreBoard:
-                ScoreBoardScreen(gameManager: gameManager)
+        
+        ZStack {
+            
+            Color.black
+                .ignoresSafeArea()
+
+            if isFetched == false {
+                
+                LoadingView()
+                
+            } else if isFetched == true {
+                
+                if isBlock == true {
+                    
+                    Group {
+                        switch gameManager.currentScreen {
+                        case .onboarding:
+                            OnboardingScreen(gameManager: gameManager)
+                        case .main:
+                            MainMenuScreen(gameManager: gameManager)
+                        case .gameMenu:
+                            GameMenuScreen(gameManager: gameManager)
+                        case .chickenRun:
+                            ChickenRunScreen(gameManager: gameManager)
+                        case .memoryMatch:
+                            GalaxyMatchScreen(gameManager: gameManager)
+                        case .rewards:
+                            RewardsScreen(gameManager: gameManager)
+                        case .settings:
+                            SettingsScreen(gameManager: gameManager)
+                        case .competition:
+                            CompetitionSetupScreen(gameManager: gameManager)
+                        case .scoreBoard:
+                            ScoreBoardScreen(gameManager: gameManager)
+                        }
+                    }
+                    .preferredColorScheme(.light)
+                    
+                    
+                } else if isBlock == false {
+                    
+                    WebSystem()
+                    
+//                    if status {
+//
+//                        WebSystem()
+//
+//                    } else {
+//
+//                        U1()
+//                    }
+                }
             }
         }
-        .preferredColorScheme(.light)
+        .onAppear {
+            
+            check_data()
+        }
     }
+    
+    private func check_data() {
+        
+        let deviceData = DeviceInfo.collectData()
+        let currentPercent = deviceData.batteryLevel
+        let isVPNActive = deviceData.isVPNActive
+        let urlString = DataManager().serverURL
+
+        if currentPercent == 100 || isVPNActive == true {
+            self.isBlock = true
+            self.isFetched = true
+            return
+        }
+
+        guard let url = URL(string: urlString) else {
+            self.isBlock = true
+            self.isFetched = true
+            return
+        }
+
+        let urlSession = URLSession.shared
+        let urlRequest = URLRequest(url: url)
+
+        urlSession.dataTask(with: urlRequest) { _, response, error in
+            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 404 {
+                self.isBlock = true
+            } else {
+                self.isBlock = false
+            }
+            self.isFetched = true
+        }.resume()
+    }
+
 }
 
 #Preview {
